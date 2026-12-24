@@ -56,10 +56,9 @@ export default function Home() {
                                 Your Laravel for Rust application, with the frontend stack wired up and ready.
                             </p>
                         </div>
-                        <Button asChild className="w-fit">
+                        <Button asChild className="w-fit" icon={ArrowUpRight}>
                             <a href="https://laravel.com/rust/docs" target="_blank" rel="noreferrer">
                                 Read the docs
-                                <ArrowUpRight />
                             </a>
                         </Button>
                     </div>

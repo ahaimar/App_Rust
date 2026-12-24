@@ -1,5 +1,22 @@
 <p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
 
+## Changelog
+
+### Unreleased
+
+#### Added
+- Admin dashboard at `/admin` with live user count, recent activity, and an "Add new user" dialog backed by `POST /admin/users`.
+- DaisyUI `luxury` dark theme by default with a `lofi` light-mode toggle, hideable sidebar/navbar, and reduced-motion support.
+
+## Application Routes
+
+| Method | URI | Description |
+| --- | --- | --- |
+| GET | `/` | Home page |
+| GET | `/welcome` | Starter welcome screen |
+| GET | `/admin` | Admin dashboard |
+| POST | `/admin/users` | Create a user account |
+
 ## About Laravel
 
 Laravel for Rust is a full-stack web framework built for ambitious applications. We believe building software should be a productive, rewarding experience from day one. Laravel gives you everything you need out of the box by handling the foundational pieces of modern web development, such as:
@@ -36,4 +53,14 @@ Please review [our security policy](https://github.com/laravel/rust/security/pol
 ## License
 
 Laravel for Rust is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+
+## Local Development
+
+Start PostgreSQL 17 with Docker Compose:
+
+```bash
+docker compose up -d postgres
+```
+
+The database is available on `127.0.0.1:5432` with database `laravel`, user `postgres`, and password `password`.
 # App_Rust

@@ -1,18 +1,61 @@
-import { BookOpen, Menu, Moon, Sun } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { BookOpen, Menu, Moon, PanelLeft, Sun } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
 
 interface NavbarProps {
     title?: string;
     onMenuClick: () => void;
+    onDesktopMenuClick: () => void;
+    desktopSidebarOpen: boolean;
 }
 
-export default function Navbar({ title, onMenuClick }: NavbarProps) {
+type ThemeName = 'luxury' | 'lofi';
+
+export default function Navbar({ title, onMenuClick, onDesktopMenuClick, desktopSidebarOpen }: NavbarProps) {
+    const [hidden, setHidden] = useState(false);
+    const lastScrollY = useRef(0);
+
+    useEffect(() => {
+        lastScrollY.current = window.scrollY;
+
+        function onScroll() {
+            const current = window.scrollY;
+            const delta = current - lastScrollY.current;
+
+            if (Math.abs(delta) < 8) {
+                return;
+            }
+
+            setHidden(delta > 0 && current > 72);
+            lastScrollY.current = current;
+        }
+
+        window.addEventListener('scroll', onScroll, { passive: true });
+
+        return () => window.removeEventListener('scroll', onScroll);
+    }, []);
+
     return (
-        <header className="sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-border bg-background/80 px-4 backdrop-blur lg:px-6">
+        <header
+            className={cn(
+                'fixed inset-x-0 top-0 z-30 flex h-16 items-center gap-3 border-b border-border bg-background/90 px-4 backdrop-blur transition-transform duration-200 lg:px-6',
+                hidden ? '-translate-y-full' : 'translate-y-0',
+            )}
+        >
             <Button variant="ghost" size="icon" className="lg:hidden" onClick={onMenuClick} aria-label="Open sidebar">
                 <Menu />
+            </Button>
+            <Button
+                variant="ghost"
+                size="icon"
+                className="hidden lg:inline-flex"
+                onClick={onDesktopMenuClick}
+                aria-label={desktopSidebarOpen ? 'Hide sidebar' : 'Show sidebar'}
+                aria-pressed={desktopSidebarOpen}
+            >
+                <PanelLeft />
             </Button>
 
             <h1 className="flex-1 truncate text-sm font-medium">{title ?? 'Home'}</h1>
@@ -33,25 +76,39 @@ export default function Navbar({ title, onMenuClick }: NavbarProps) {
 }
 
 function ThemeToggle() {
-    const [dark, setDark] = useState(false);
+    const [theme, setTheme] = useState<ThemeName>('luxury');
 
     useEffect(() => {
-        const stored = window.localStorage.getItem('theme');
-        const isDark = stored ? stored === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
-        setDark(isDark);
-        document.documentElement.classList.toggle('dark', isDark);
+        const nextTheme = storedTheme();
+        setTheme(nextTheme);
+        applyTheme(nextTheme);
     }, []);
 
     function toggle() {
-        const next = !dark;
-        setDark(next);
-        document.documentElement.classList.toggle('dark', next);
-        window.localStorage.setItem('theme', next ? 'dark' : 'light');
+        const nextTheme: ThemeName = theme === 'luxury' ? 'lofi' : 'luxury';
+        setTheme(nextTheme);
+        applyTheme(nextTheme);
+        window.localStorage.setItem('theme', nextTheme);
     }
 
     return (
-        <Button variant="ghost" size="icon" onClick={toggle} aria-label="Toggle theme">
-            {dark ? <Sun /> : <Moon />}
+        <Button
+            variant="ghost"
+            size="icon"
+            onClick={toggle}
+            aria-label={theme === 'luxury' ? 'Switch to light mode' : 'Switch to dark mode'}
+        >
+            {theme === 'luxury' ? <Sun /> : <Moon />}
         </Button>
     );
+}
+
+function storedTheme(): ThemeName {
+    const stored = window.localStorage.getItem('theme');
+    return stored === 'lofi' || stored === 'light' ? 'lofi' : 'luxury';
+}
+
+function applyTheme(theme: ThemeName) {
+    document.documentElement.dataset.theme = theme;
+    document.documentElement.classList.toggle('dark', theme === 'luxury');
 }

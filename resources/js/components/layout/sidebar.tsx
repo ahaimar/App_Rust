@@ -1,20 +1,23 @@
 import { Link, usePage } from '@inertiajs/react';
-import { BookOpen, Home, LayoutDashboard, X } from 'lucide-react';
+import { BookOpen, Home, LayoutDashboard, PanelLeftClose, Shield, X } from 'lucide-react';
 
 import { cn } from '@/lib/utils';
 
 const navigation = [
     { name: 'Home', href: '/', icon: Home },
+    { name: 'Admin', href: '/admin', icon: Shield },
     { name: 'Welcome', href: '/welcome', icon: LayoutDashboard },
     { name: 'Documentation', href: 'https://laravel.com/rust/docs', icon: BookOpen, external: true },
 ];
 
 interface SidebarProps {
     open: boolean;
+    desktopOpen: boolean;
     onClose: () => void;
+    onDesktopClose: () => void;
 }
 
-export default function Sidebar({ open, onClose }: SidebarProps) {
+export default function Sidebar({ open, desktopOpen, onClose, onDesktopClose }: SidebarProps) {
     const { url } = usePage();
     const path = url.split(/[?#]/, 1)[0];
 
@@ -34,9 +37,11 @@ export default function Sidebar({ open, onClose }: SidebarProps) {
             />
 
             <aside
+                aria-hidden={!open && !desktopOpen}
                 className={cn(
-                    'fixed inset-y-0 left-0 z-50 flex w-64 flex-col border-r border-sidebar-border bg-sidebar text-sidebar-foreground transition-transform duration-200 lg:translate-x-0',
+                    'fixed inset-y-0 left-0 z-50 flex w-64 flex-col border-r border-sidebar-border bg-sidebar text-sidebar-foreground transition-transform duration-200',
                     open ? 'translate-x-0' : '-translate-x-full max-lg:invisible',
+                    desktopOpen ? 'lg:translate-x-0' : 'lg:-translate-x-full lg:invisible',
                 )}
             >
                 <div className="flex h-16 items-center justify-between border-b border-sidebar-border px-4">
@@ -46,14 +51,24 @@ export default function Sidebar({ open, onClose }: SidebarProps) {
                         </span>
                         Laravel Rust
                     </Link>
-                    <button
-                        type="button"
-                        onClick={onClose}
-                        aria-label="Close sidebar"
-                        className="rounded-md p-1.5 text-sidebar-foreground/70 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground lg:hidden"
-                    >
-                        <X className="size-4" />
-                    </button>
+                    <div className="flex items-center gap-1">
+                        <button
+                            type="button"
+                            onClick={onDesktopClose}
+                            aria-label="Hide sidebar"
+                            className="hidden rounded-md p-1.5 text-sidebar-foreground/70 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground lg:inline-flex"
+                        >
+                            <PanelLeftClose className="size-4" />
+                        </button>
+                        <button
+                            type="button"
+                            onClick={onClose}
+                            aria-label="Close sidebar"
+                            className="rounded-md p-1.5 text-sidebar-foreground/70 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground lg:hidden"
+                        >
+                            <X className="size-4" />
+                        </button>
+                    </div>
                 </div>
 
                 <nav className="flex-1 space-y-1 overflow-y-auto p-3">

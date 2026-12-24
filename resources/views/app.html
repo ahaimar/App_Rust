@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="luxury">
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -10,8 +10,9 @@
             (function () {
                 try {
                     var stored = localStorage.getItem('theme');
-                    var dark = stored ? stored === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
-                    document.documentElement.classList.toggle('dark', dark);
+                    var theme = stored === 'lofi' || stored === 'light' ? 'lofi' : 'luxury';
+                    document.documentElement.dataset.theme = theme;
+                    document.documentElement.classList.toggle('dark', theme === 'luxury');
                 } catch (error) {}
             })();
         </script>
