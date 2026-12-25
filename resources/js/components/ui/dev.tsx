@@ -9,6 +9,10 @@ interface DevProps {
 }
 
 export default function Dev({ SEO, children }: DevProps) {
+    if (!import.meta.env.DEV) {
+        return null;
+    }
+
     return (
         <motion.div
             initial={{ opacity: 0, y: 12 }}
@@ -18,8 +22,8 @@ export default function Dev({ SEO, children }: DevProps) {
         >
             <Card>
                 <CardHeader>
-                    <CardTitle>Dev</CardTitle>
-                    <CardDescription>SEO information</CardDescription>
+                    <CardTitle>Dev SEO</CardTitle>
+                    <CardDescription>Description rendered on the server for this page</CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-4 text-sm text-muted-foreground">
                     <p>{SEO}</p>

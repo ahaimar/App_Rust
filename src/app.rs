@@ -1,4 +1,5 @@
 use laravel::foundation::ApplicationBuilder;
+use laravel::head::{Head, OgType, Robots, TwitterCard};
 use laravel::{Application, inertia, model};
 
 use crate::http::middleware::{HandleInertiaRequests, example_middleware};
@@ -11,6 +12,18 @@ pub fn configure() -> ApplicationBuilder {
     Application::configure()
         .with_migrations(migrations())
         .with_schema(laravel::db::schema!("database/schema"))
+        .with_head(|head, config| {
+            head.defaults(
+                Head::new()
+                    .description("A Laravel for Rust application with team management and activity insights.")
+                    .canonical()
+                    .og_type(OgType::Website)
+                    .og_site_name(&config.app.name)
+                    .twitter_card(TwitterCard::Summary),
+            );
+            head.errors(Head::new().robots([Robots::NoIndex, Robots::Follow]));
+            head.error(404, Head::new().description("The page you are looking for could not be found."));
+        })
         .with_auth(|auth, _| {
             auth.session::<model::Users<User>>();
         })

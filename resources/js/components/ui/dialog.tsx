@@ -1,11 +1,53 @@
 import { X } from 'lucide-react';
+import { AnimatePresence, motion, type HTMLMotionProps } from 'motion/react';
 import { Dialog as DialogPrimitive } from 'radix-ui';
-import type { ComponentProps } from 'react';
+import { createContext, useContext, useState, type ComponentProps } from 'react';
 
 import { cn } from '@/lib/utils';
 
-function Dialog(props: ComponentProps<typeof DialogPrimitive.Root>) {
-    return <DialogPrimitive.Root data-slot="dialog" {...props} />;
+const DialogOpenContext = createContext(false);
+
+const overlayMotion = {
+    hidden: { opacity: 0 },
+    visible: { opacity: 1, transition: { duration: 0.2 } },
+    exit: { opacity: 0, transition: { duration: 0.15 } },
+};
+
+const dialogMotion = {
+    hidden: { opacity: 0, scale: 0.96, y: 8 },
+    visible: {
+        opacity: 1,
+        scale: 1,
+        y: 0,
+        transition: { duration: 0.2, delayChildren: 0.04, staggerChildren: 0.04 },
+    },
+    exit: { opacity: 0, scale: 0.96, y: 8, transition: { duration: 0.15 } },
+};
+
+const dialogItemMotion = {
+    hidden: { opacity: 0, y: 4 },
+    visible: { opacity: 1, y: 0, transition: { duration: 0.16 } },
+};
+
+const MotionDialogTitle = motion.create(DialogPrimitive.Title);
+const MotionDialogDescription = motion.create(DialogPrimitive.Description);
+
+function Dialog({ open, defaultOpen, onOpenChange, ...props }: ComponentProps<typeof DialogPrimitive.Root>) {
+    const [uncontrolledOpen, setUncontrolledOpen] = useState(defaultOpen ?? false);
+    const isOpen = open ?? uncontrolledOpen;
+
+    return (
+        <DialogOpenContext.Provider value={isOpen}>
+            <DialogPrimitive.Root
+                open={isOpen}
+                onOpenChange={(next) => {
+                    if (open === undefined) setUncontrolledOpen(next);
+                    onOpenChange?.(next);
+                }}
+                {...props}
+            />
+        </DialogOpenContext.Provider>
+    );
 }
 
 function DialogTrigger(props: ComponentProps<typeof DialogPrimitive.Trigger>) {
@@ -24,12 +66,18 @@ function DialogOverlay({ className, ...props }: ComponentProps<typeof DialogPrim
     return (
         <DialogPrimitive.Overlay
             data-slot="dialog-overlay"
-            className={cn(
-                'fixed inset-0 z-50 bg-black/50 data-[state=closed]:animate-out data-[state=open]:animate-in data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0',
-                className,
-            )}
+            forceMount
+            className={cn('fixed inset-0 z-50', className)}
             {...props}
-        />
+        >
+            <motion.div
+                className="absolute inset-0 bg-black/60"
+                variants={overlayMotion}
+                initial="hidden"
+                animate="visible"
+                exit="exit"
+            />
+        </DialogPrimitive.Overlay>
     );
 }
 
@@ -39,63 +87,83 @@ function DialogContent({
     showCloseButton = true,
     ...props
 }: ComponentProps<typeof DialogPrimitive.Content> & { showCloseButton?: boolean }) {
+    const open = useContext(DialogOpenContext);
+
     return (
-        <DialogPortal>
-            <DialogOverlay />
-            <DialogPrimitive.Content
-                data-slot="dialog-content"
-                className={cn(
-                    'fixed top-[50%] left-[50%] z-50 grid w-full max-w-[calc(100%-2rem)] translate-x-[-50%] translate-y-[-50%] gap-4 rounded-lg border bg-background p-6 shadow-lg outline-none data-[state=closed]:animate-out data-[state=open]:animate-in data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 sm:max-w-lg',
-                    className,
+        <DialogPortal forceMount>
+            <AnimatePresence>
+                {open && <DialogOverlay key="overlay" />}
+                {open && (
+                    <DialogPrimitive.Content
+                        key="content"
+                        forceMount
+                        data-slot="dialog-content"
+                        className={cn(
+                            'fixed top-[50%] left-[50%] z-50 w-full max-w-[calc(100%-2rem)] translate-x-[-50%] translate-y-[-50%] outline-none sm:max-w-lg',
+                            className,
+                        )}
+                        {...props}
+                    >
+                        <motion.div
+                            variants={dialogMotion}
+                            initial="hidden"
+                            animate="visible"
+                            exit="exit"
+                            className="grid gap-4 rounded-lg border bg-background p-6 shadow-lg"
+                        >
+                            {children}
+                            {showCloseButton && (
+                                <DialogPrimitive.Close className="absolute top-4 right-4 rounded-xs opacity-70 transition-opacity hover:opacity-100 focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:outline-hidden disabled:pointer-events-none">
+                                    <X className="size-4" />
+                                    <span className="sr-only">Close</span>
+                                </DialogPrimitive.Close>
+                            )}
+                        </motion.div>
+                    </DialogPrimitive.Content>
                 )}
-                {...props}
-            >
-                {children}
-                {showCloseButton && (
-                    <DialogPrimitive.Close className="absolute top-4 right-4 rounded-xs opacity-70 transition-opacity hover:opacity-100 focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:outline-hidden disabled:pointer-events-none">
-                        <X className="size-4" />
-                        <span className="sr-only">Close</span>
-                    </DialogPrimitive.Close>
-                )}
-            </DialogPrimitive.Content>
+            </AnimatePresence>
         </DialogPortal>
     );
 }
 
-function DialogHeader({ className, ...props }: ComponentProps<'div'>) {
+function DialogHeader({ className, ...props }: HTMLMotionProps<'div'>) {
     return (
-        <div
+        <motion.div
             data-slot="dialog-header"
+            variants={dialogItemMotion}
             className={cn('flex flex-col gap-2 text-center sm:text-left', className)}
             {...props}
         />
     );
 }
 
-function DialogFooter({ className, ...props }: ComponentProps<'div'>) {
+function DialogFooter({ className, ...props }: HTMLMotionProps<'div'>) {
     return (
-        <div
+        <motion.div
             data-slot="dialog-footer"
+            variants={dialogItemMotion}
             className={cn('flex flex-col-reverse gap-2 sm:flex-row sm:justify-end', className)}
             {...props}
         />
     );
 }
 
-function DialogTitle({ className, ...props }: ComponentProps<typeof DialogPrimitive.Title>) {
+function DialogTitle({ className, ...props }: HTMLMotionProps<'h2'>) {
     return (
-        <DialogPrimitive.Title
+        <MotionDialogTitle
             data-slot="dialog-title"
+            variants={dialogItemMotion}
             className={cn('text-lg leading-none font-semibold', className)}
             {...props}
         />
     );
 }
 
-function DialogDescription({ className, ...props }: ComponentProps<typeof DialogPrimitive.Description>) {
+function DialogDescription({ className, ...props }: HTMLMotionProps<'p'>) {
     return (
-        <DialogPrimitive.Description
+        <MotionDialogDescription
             data-slot="dialog-description"
+            variants={dialogItemMotion}
             className={cn('text-sm text-muted-foreground', className)}
             {...props}
         />

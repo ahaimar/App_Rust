@@ -1,4 +1,4 @@
-import { Form, Head, Link } from '@inertiajs/react';
+import { Form, Link } from '@inertiajs/react';
 import { Activity, ArrowUpRight, LayoutDashboard, ShieldCheck, UserPlus, Users } from 'lucide-react';
 import { motion } from 'motion/react';
 import { useState } from 'react';
@@ -43,12 +43,10 @@ const statIcons = [Users, Activity, LayoutDashboard, ShieldCheck];
 export default function Dashboard({ stats, recentActivity }: Props) {
     return (
         <>
-            <Head title="Admin Dashboard" />
-
             <AppLayout title="Admin Dashboard">
                 <div className="mx-auto max-w-6xl space-y-6">
-
-                    <Dev SEO="Your SEO description" /> 
+                   
+                    <Dev SEO="Manage users and review recent activity from the admin dashboard." />
 
                     <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                         <div>
@@ -152,7 +150,6 @@ export default function Dashboard({ stats, recentActivity }: Props) {
                             </CardContent>
                         </Card>
                     </div>
-
                 </div>
             </AppLayout>
         </>

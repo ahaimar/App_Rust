@@ -1,4 +1,4 @@
-import { Head, Link } from '@inertiajs/react';
+import { Link } from '@inertiajs/react';
 
 import { Button } from '@/components/ui/button';
 
@@ -21,8 +21,6 @@ export default function Error({ error }: Props) {
 
     return (
         <>
-            <Head title={`${error.status} · ${title}`} />
-
             <div className="flex min-h-screen items-center justify-center bg-background px-6 py-16 text-foreground">
                 <main className="w-full max-w-md rounded-lg border border-border bg-card p-8 text-center shadow-xs">
                     <p className="text-sm font-medium text-muted-foreground">Error {error.status}</p>

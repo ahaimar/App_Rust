@@ -2,7 +2,14 @@ use laravel::testing::prelude::*;
 
 #[laravel::test]
 async fn the_admin_dashboard_renders(app: Application) {
-    app.get("/admin").await.assert_inertia().component("Admin/Dashboard");
+    let response = app.get("/admin").await;
+
+    response.assert_inertia().component("Admin/Dashboard");
+    response
+        .assert_head()
+        .title("Admin Dashboard · Laravel")
+        .meta("description", "Manage users and review recent activity from the admin dashboard.")
+        .meta("robots", "none");
 }
 
 #[laravel::test]

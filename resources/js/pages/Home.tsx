@@ -1,4 +1,4 @@
-import { Head, Link } from '@inertiajs/react';
+import { Link } from '@inertiajs/react';
 import { ArrowUpRight, Layers, Palette, Server, Sparkles, Terminal } from 'lucide-react';
 import { motion } from 'motion/react';
 
@@ -40,8 +40,6 @@ const commands = [
 export default function Home() {
     return (
         <>
-            <Head title="Home" />
-
             <AppLayout title="Home">
                 <motion.div
                     initial={{ y: 12 }}

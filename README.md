@@ -5,6 +5,7 @@
 ### Unreleased
 
 #### Added
+- Server-rendered SEO metadata (titles, descriptions, canonical, Open Graph, Twitter cards, and noindex on `/admin`) via `laravel::head`.
 - Admin dashboard at `/admin` with live user count, recent activity, and an "Add new user" dialog backed by `POST /admin/users`.
 - DaisyUI `luxury` dark theme by default with a `lofi` light-mode toggle, hideable sidebar/navbar, and reduced-motion support.
 
